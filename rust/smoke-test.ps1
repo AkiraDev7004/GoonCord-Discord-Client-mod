@@ -25,19 +25,23 @@ function Invoke-Page($wsUrl, $expression) {
 
 $expression = "JSON.stringify({url: location.href, vencord: !!window.Vencord, plugins: Object.keys(window.Vencord?.Plugins?.plugins ?? {}).length, react: !!window.Vencord?.Webpack?.Common?.React?.createElement})"
 $state = $null
-foreach ($i in 1..60) {
+$last = "no discord page seen"
+foreach ($i in 1..90) {
     Start-Sleep -Seconds 2
     try {
-        $page = Invoke-RestMethod "http://127.0.0.1:$Port/json" | Where-Object { $_.type -eq "page" -and $_.url -match "discord\.com" } | Select-Object -First 1
-        if (-not $page) { continue }
+        # parentheses: PowerShell 7 would otherwise pipe the whole JSON array as one object
+        $targets = (Invoke-RestMethod "http://127.0.0.1:$Port/json")
+        $page = $targets | Where-Object { $_.type -eq "page" -and $_.url -match "discord\.com" } | Select-Object -First 1
+        if (-not $page) { $last = "pages: " + ($targets.url -join ", "); continue }
         $state = Invoke-Page $page.webSocketDebuggerUrl $expression | ConvertFrom-Json
         if ($state.vencord -and $state.react) { break }
-    } catch { Write-Host "waiting: $_" }
+    } catch { $last = "$_" -replace "\s+", " " }
 }
 
 Start-Sleep -Seconds 10
 $memory = (Get-Process gooncord-rust*, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB
 Write-Host "::notice title=$Name page::$($state | ConvertTo-Json -Compress)"
+if (-not $state) { Write-Host "::notice title=$Name debug::app running: $(-not $app.HasExited); $last" }
 Write-Host ("::notice title=$Name memory::{0:N0} MB private, login page" -f $memory)
 
 Stop-Process -Id $app.Id -Force

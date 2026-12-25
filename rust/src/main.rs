@@ -13,10 +13,11 @@ const SHIM: &str = include_str!("../inject/shim.js");
 const VENCORD: &str = include_str!("../vencord/Vencord.user.js");
 const GOON: &str = include_str!("../inject/goon.js");
 
-/// Everything that runs before Discord's own scripts, only on Discord hosts
+/// Everything that runs before Discord's own scripts, only on Discord hosts. It has to be a function:
+/// Vencord's userscript expects its `var`s to stay local.
 fn injected_script() -> String {
     format!(
-        "if (/^((canary|ptb)\\.)?discord\\.com$/.test(location.hostname)) {{\n{SHIM}\n{VENCORD}\n;{GOON}\n}}"
+        "(() => {{\nif (!/^((canary|ptb)\\.)?discord\\.com$/.test(location.hostname)) return;\n{SHIM}\n{VENCORD}\n;{GOON}\n}})();"
     )
 }
 
