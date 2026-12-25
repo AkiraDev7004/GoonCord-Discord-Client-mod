@@ -14,6 +14,7 @@
         "buildLibVesktop": "pnpm -C packages/libvesktop install && pnpm -C packages/libvesktop run build",
         "package": "pnpm build && electron-builder",
         "package:dir": "pnpm build && electron-builder --dir",
+        "package:canary": "pnpm build && electron-builder -c build/canary.config.cjs",
         "lint": "oxlint src scripts packages/discord-rpc",
         "lint:fix": "pnpm lint --fix",
         "fmt": "oxfmt",

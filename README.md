@@ -13,6 +13,12 @@ GoonCord is a custom Discord desktop client, based on [Vesktop](https://github.c
 - Global keybinds, including push to talk (see [Global Keybinds](#global-keybinds))
 - Runs side by side with Vesktop and Vencord, since it has its own app ID and data folder
 
+## GoonCord Canary
+
+GoonCord Canary is the same app on Discord's canary branch. It installs next to GoonCord, has its own settings and login, and both can run at the same time. Download `GoonCord Canary Setup x.y.z.exe` (Windows) or the matching `gooncord-canary` file from the Releases page.
+
+A Rust (Tauri) version is being tried out in [rust/](rust/README.md).
+
 ## Passkeys
 
 GoonCord does not support passkeys. The Windows passkey / security-key manager prompt was removed: every passkey request is refused, so you log in with your password instead.

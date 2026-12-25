@@ -8,6 +8,7 @@ import { app, BrowserWindow, Menu, Tray } from "electron";
 import { sleep } from "shared/utils/sleep";
 
 import { createAboutWindow } from "./about";
+import { IS_CANARY } from "./constants";
 import { isStatusNotifierHostRegistered } from "./dbus";
 import { AppEvents } from "./events";
 import { Settings } from "./settings";
@@ -109,7 +110,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
     if (Settings.store.tray === false) return;
 
     tray = new Tray(await resolveAssetPath(trayVariant));
-    tray.setToolTip("GoonCord");
+    tray.setToolTip(IS_CANARY ? "GoonCord Canary" : "GoonCord");
     tray.setContextMenu(trayMenu);
     tray.on("click", onTrayClick);
 }

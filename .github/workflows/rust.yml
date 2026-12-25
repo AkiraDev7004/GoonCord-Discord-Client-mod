@@ -1,0 +1,47 @@
+name: Rust preview
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - main
+        paths:
+            - rust/**
+            - .github/workflows/rust.yml
+
+permissions:
+    contents: read
+
+jobs:
+    windows:
+        runs-on: windows-latest
+        defaults:
+            run:
+                working-directory: rust
+                shell: pwsh
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+
+            - name: Build GoonCord
+              run: npx --yes @tauri-apps/cli@2 build
+
+            - name: Smoke test GoonCord
+              run: ./smoke-test.ps1 -Exe target/release/gooncord-rust.exe -Name "Rust stable"
+
+            - name: Build GoonCord Canary
+              run: npx --yes @tauri-apps/cli@2 build --config tauri.canary.conf.json
+
+            - name: Smoke test GoonCord Canary
+              run: ./smoke-test.ps1 -Exe target/release/gooncord-rust-canary.exe -Name "Rust canary"
+
+            - name: Upload installers
+              uses: actions/upload-artifact@v4
+              with:
+                  name: gooncord-rust-windows
+                  path: rust/target/release/bundle/nsis/*.exe

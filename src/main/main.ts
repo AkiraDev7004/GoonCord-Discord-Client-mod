@@ -1,6 +1,6 @@
 /*
  * Vesktop, a desktop app aiming to give you a snappier Discord Experience
- * Copyright (c) 2023 Vendicated and Vencord contributors
+ * Copyright (c) 2023 Vendicated and Vesktop contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -15,7 +15,7 @@ import { parseShortcutCommand } from "shared/utils/keybind";
 
 // eslint-disable-next-line no-duplicate-imports
 import { CommandLine } from "./cli";
-import { DATA_DIR } from "./constants";
+import { DATA_DIR, IS_CANARY } from "./constants";
 import { createFirstLaunchTour } from "./firstLaunch";
 import { initSocket } from "./ipcSocket";
 import { initKeybinds, runShortcutCommand } from "./keybinds";
@@ -118,7 +118,8 @@ function init() {
     });
 
     app.whenReady().then(async () => {
-        if (process.platform === "win32") app.setAppUserModelId("dev.goon.gooncord");
+        if (process.platform === "win32")
+            app.setAppUserModelId(IS_CANARY ? "dev.goon.gooncord.canary" : "dev.goon.gooncord");
 
         registerScreenShareHandler();
         registerMediaPermissionsHandler();

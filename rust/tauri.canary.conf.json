@@ -1,0 +1,6 @@
+{
+    "productName": "GoonCord Rust Canary",
+    "mainBinaryName": "gooncord-rust-canary",
+    "identifier": "dev.goon.gooncord.rust.canary",
+    "bundle": { "icon": ["icons/canary.png", "icons/canary.ico"] }
+}

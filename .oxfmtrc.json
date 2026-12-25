@@ -11,5 +11,5 @@
     "sortImports": true,
     "sortPackageJson": false,
     "insertFinalNewline": true,
-    "ignorePatterns": ["static/runtime/**"]
+    "ignorePatterns": ["static/runtime/**", "rust/**"]
 }

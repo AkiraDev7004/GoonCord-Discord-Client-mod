@@ -1,12 +1,12 @@
 /*
  * Vesktop, a desktop app aiming to give you a snappier Discord Experience
- * Copyright (c) 2023 Vendicated and Vencord contributors
+ * Copyright (c) 2023 Vendicated and Vesktop contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { existsSync, mkdirSync, rmSync } from "fs";
 import { tmpdir, userInfo } from "os";
-import { dirname, join } from "path";
+import { basename, dirname, join } from "path";
 
 import { app } from "electron";
 
@@ -14,10 +14,13 @@ import { CommandLine } from "./cli";
 
 const vesktopDir = dirname(process.execPath);
 
+// GoonCord Canary is the same code packaged under its own name (see build/canary.config.cjs)
+export const IS_CANARY = app.getName() === "gooncord-canary";
+
 export const PORTABLE =
     process.platform === "win32" &&
     !process.execPath.toLowerCase().endsWith("electron.exe") &&
-    !existsSync(join(vesktopDir, "Uninstall GoonCord.exe"));
+    !existsSync(join(vesktopDir, `Uninstall ${basename(process.execPath)}`));
 
 export const DATA_DIR =
     process.env.VENCORD_USER_DATA_DIR || (PORTABLE ? join(vesktopDir, "Data") : join(app.getPath("userData")));
@@ -78,16 +81,19 @@ export const IS_FLATPAK = process.env.FLATPAK_ID !== undefined;
 export const IS_WAYLAND =
     process.platform === "linux" && (process.env.XDG_SESSION_TYPE === "wayland" || !!process.env.WAYLAND_DISPLAY);
 
+// Canary needs its own socket so both apps can run at the same time
+const SOCKET_NAME = IS_CANARY ? "gooncord-canary" : "vesktop";
+
 function getSocketPath() {
-    if (process.platform === "win32") return `\\\\.\\pipe\\vesktop-${userInfo().username}`;
+    if (process.platform === "win32") return `\\\\.\\pipe\\${SOCKET_NAME}-${userInfo().username}`;
 
     const { XDG_RUNTIME_DIR, FLATPAK_ID } = process.env;
-    if (!XDG_RUNTIME_DIR) return join(tmpdir(), `vesktop-${userInfo().uid}.sock`);
+    if (!XDG_RUNTIME_DIR) return join(tmpdir(), `${SOCKET_NAME}-${userInfo().uid}.sock`);
 
     // Only $XDG_RUNTIME_DIR/app/$FLATPAK_ID is shared with the host
     return FLATPAK_ID
-        ? join(XDG_RUNTIME_DIR, "app", FLATPAK_ID, "vesktop.sock")
-        : join(XDG_RUNTIME_DIR, "vesktop.sock");
+        ? join(XDG_RUNTIME_DIR, "app", FLATPAK_ID, `${SOCKET_NAME}.sock`)
+        : join(XDG_RUNTIME_DIR, `${SOCKET_NAME}.sock`);
 }
 
 export const SOCKET_PATH = getSocketPath();

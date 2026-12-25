@@ -6,13 +6,14 @@
 
 import { join } from "path";
 
+import { app } from "electron";
 import type { XDPGlobalShortcutsEvent } from "libvesktop";
 import { STATIC_DIR } from "shared/paths";
 
 import { IS_FLATPAK } from "./constants";
 
 // Name of our .desktop file, which portals and GNOME identify us by
-const APP_ID = process.env.FLATPAK_ID ?? "gooncord";
+const APP_ID = process.env.FLATPAK_ID ?? app.getName();
 
 let libVesktop: typeof import("libvesktop") | null = null;
 

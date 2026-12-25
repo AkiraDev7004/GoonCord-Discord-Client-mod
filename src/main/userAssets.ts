@@ -12,7 +12,7 @@ import { app, dialog, net } from "electron";
 import { IpcEvents } from "shared/IpcEvents";
 import { STATIC_DIR } from "shared/paths";
 
-import { DATA_DIR } from "./constants";
+import { DATA_DIR, IS_CANARY } from "./constants";
 import { AppEvents } from "./events";
 import { mainWin } from "./mainWindow";
 import { fileExistsAsync } from "./utils/fileExists";
@@ -21,10 +21,12 @@ import { handle } from "./utils/ipcWrappers";
 const CUSTOMIZABLE_ASSETS = ["splash", "tray", "trayUnread"] as const;
 export type UserAssetType = (typeof CUSTOMIZABLE_ASSETS)[number];
 
+const TRAY_DIR = IS_CANARY ? "tray/canary" : "tray";
+
 const DEFAULT_ASSETS: Record<UserAssetType, string> = {
     splash: "splash.png",
-    tray: `tray/${process.platform === "darwin" ? "trayTemplate" : "tray"}.png`,
-    trayUnread: "tray/trayUnread.png"
+    tray: `${TRAY_DIR}/${process.platform === "darwin" ? "trayTemplate" : "tray"}.png`,
+    trayUnread: `${TRAY_DIR}/trayUnread.png`
 };
 
 const UserAssetFolder = join(DATA_DIR, "userAssets");

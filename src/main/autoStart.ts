@@ -1,6 +1,6 @@
 /*
  * Vesktop, a desktop app aiming to give you a snappier Discord Experience
- * Copyright (c) 2023 Vendicated and Vencord contributors
+ * Copyright (c) 2023 Vendicated and Vesktop contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -10,7 +10,7 @@ import { join } from "path";
 import { app } from "electron";
 import { stripIndent } from "shared/utils/text";
 
-import { IS_FLATPAK } from "./constants";
+import { IS_CANARY, IS_FLATPAK } from "./constants";
 import { requestBackground } from "./dbus";
 import { Settings, State } from "./settings";
 import { escapeDesktopFileArgument } from "./utils/desktopFileEscape";
@@ -37,7 +37,7 @@ function getEscapedCommandLine() {
 function makeAutoStartLinuxDesktop(): AutoStart {
     const configDir = process.env.XDG_CONFIG_HOME || join(process.env.HOME!, ".config");
     const dir = join(configDir, "autostart");
-    const file = join(dir, "vesktop.desktop");
+    const file = join(dir, IS_CANARY ? "gooncord-canary.desktop" : "vesktop.desktop");
 
     return {
         isEnabled: () => existsSync(file),
@@ -45,7 +45,7 @@ function makeAutoStartLinuxDesktop(): AutoStart {
             const desktopFile = stripIndent`
                 [Desktop Entry]
                 Type=Application
-                Name=GoonCord
+                Name=${IS_CANARY ? "GoonCord Canary" : "GoonCord"}
                 Comment=GoonCord autostart script
                 Exec=${getEscapedCommandLine().join(" ")}
                 StartupNotify=false
