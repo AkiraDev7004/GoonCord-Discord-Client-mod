@@ -5,22 +5,39 @@
  */
 
 /*
- * GoonCord: shows a small "GoonCord owner" tag with a check mark next to the name goonkatze,
- * like the BOT tag next to bot names. Shown for every GoonCord user, wherever the name appears.
+ * GoonCord: shows "✓ Verified GoonCord owner" next to the username of the real goonkatze account.
+ * It is only added to username elements (not to message text or other text that happens to read
+ * goonkatze), and only when Discord really has a user with that name loaded.
  */
+
+import { UserStore } from "@vencord/types/webpack/common";
 
 const OWNER_USERNAME = "goonkatze";
 const TAG_CLASS = "goon-owner-tag";
+const TAG_TEXT = "✓ Verified GoonCord owner";
+
+function ownerExists(): boolean {
+    try {
+        return Object.values(UserStore.getUsers() ?? {}).some(
+            (u: any) => u?.username?.toLowerCase() === OWNER_USERNAME
+        );
+    } catch {
+        return false;
+    }
+}
 
 function addTags(root: ParentNode) {
-    for (const el of Array.from(root.querySelectorAll("span, div, h1, h2, h3"))) {
+    if (!ownerExists()) return;
+
+    // Discord marks username elements with a class that contains "username"
+    for (const el of Array.from(root.querySelectorAll('[class*="username"]'))) {
         if (el.childElementCount !== 0) continue;
         if ((el.textContent ?? "").trim().toLowerCase() !== OWNER_USERNAME) continue;
         if (el.nextElementSibling?.classList.contains(TAG_CLASS)) continue;
 
         const tag = document.createElement("span");
         tag.className = TAG_CLASS;
-        tag.textContent = "✓ GoonCord owner";
+        tag.textContent = TAG_TEXT;
         Object.assign(tag.style, {
             display: "inline-block",
             marginLeft: "6px",
