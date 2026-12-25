@@ -12,6 +12,10 @@ open = "5"
 tauri = { version = "2.8", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 
+[features]
+# Only for the CI smoke test: opens a DevTools port. Never enabled in shipped builds.
+smoke-test = []
+
 [profile.release]
 codegen-units = 1
 lto = true

@@ -28,17 +28,21 @@ jobs:
               with:
                   node-version: 24
 
-            - name: Build GoonCord
-              run: npx --yes @tauri-apps/cli@2 build
-
+            # The smoke tests use builds with a DevTools port; the installers below are built without it
             - name: Smoke test GoonCord
-              run: ./smoke-test.ps1 -Exe target/release/gooncord-rust.exe -Name "Rust stable"
-
-            - name: Build GoonCord Canary
-              run: npx --yes @tauri-apps/cli@2 build --config tauri.canary.conf.json
+              run: |
+                  npx --yes @tauri-apps/cli@2 build --no-bundle --features smoke-test
+                  ./smoke-test.ps1 -Exe target/release/gooncord-rust.exe -Name "Rust stable"
 
             - name: Smoke test GoonCord Canary
-              run: ./smoke-test.ps1 -Exe target/release/gooncord-rust-canary.exe -Name "Rust canary"
+              run: |
+                  npx --yes @tauri-apps/cli@2 build --no-bundle --features smoke-test --config tauri.canary.conf.json
+                  ./smoke-test.ps1 -Exe target/release/gooncord-rust-canary.exe -Name "Rust canary"
+
+            - name: Build installers
+              run: |
+                  npx --yes @tauri-apps/cli@2 build
+                  npx --yes @tauri-apps/cli@2 build --config tauri.canary.conf.json
 
             - name: Upload installers
               uses: actions/upload-artifact@v4

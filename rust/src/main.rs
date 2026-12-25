@@ -38,7 +38,13 @@ fn main() {
             let name = if canary { "GoonCord Canary" } else { "GoonCord" };
             let url = if canary { "https://canary.discord.com/app" } else { "https://discord.com/app" };
 
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.parse()?))
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.parse()?));
+            // Passing arguments replaces the defaults of the webview library, so they are repeated here
+            #[cfg(feature = "smoke-test")]
+            let window = window.additional_browser_args(
+                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222",
+            );
+            window
                 .title(name)
                 .inner_size(1280.0, 720.0)
                 .min_inner_size(940.0, 500.0)

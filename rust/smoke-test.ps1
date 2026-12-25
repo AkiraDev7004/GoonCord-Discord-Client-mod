@@ -3,7 +3,6 @@
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Name, [int]$Port = 9222)
 $ErrorActionPreference = "Stop"
 
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"
 $app = Start-Process $Exe -PassThru
 
 function Invoke-Page($wsUrl, $expression) {
